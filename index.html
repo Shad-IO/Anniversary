@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>1 Year Anniversary</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #030308;
+            --accent: #ff2d55;
+            --text: #ffffff;
+            --glass: rgba(255, 255, 255, 0.05);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; cursor: none; }
+
+        body { 
+            background: var(--bg); 
+            color: var(--text); 
+            font-family: 'Inter', sans-serif; 
+            overflow: hidden; 
+        }
+
+        /* --- LIQUID CURSOR --- */
+        #cursor-follower {
+            position: fixed;
+            width: 20px; height: 20px;
+            background: rgba(255, 45, 85, 0.3);
+            border: 1px solid var(--accent);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 10001;
+            transition: transform 0.15s cubic-bezier(0.2, 0.8, 0.2, 1), background 0.3s;
+            mix-blend-mode: screen;
+        }
+
+        #cursor-dot {
+            width: 4px; height: 4px;
+            background: #fff;
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 10002;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 0 10px #fff;
+        }
+
+        /* --- BACKGROUND LAYERS --- */
+        #bg-canvas { position: fixed; inset: 0; z-index: -3; filter: blur(60px); opacity: 0.5; }
+        #canvas-trail { position: fixed; inset: 0; pointer-events: none; z-index: 9999; }
+
+        .cloud {
+            position: fixed; border-radius: 50%; filter: blur(100px); z-index: -2;
+            opacity: 0.15; pointer-events: none;
+            animation: drift var(--d) infinite alternate ease-in-out;
+        }
+        @keyframes drift {
+            from { transform: translate(-10%, -10%) scale(1); }
+            to { transform: translate(10%, 10%) scale(1.1); }
+        }
+
+        .star { position: fixed; background: white; border-radius: 50%; pointer-events: none; z-index: -1; transition: transform 0.5s ease-out; }
+        .shimmer { animation: shimmer 3s infinite; }
+        @keyframes shimmer {
+            0%, 100% { opacity: 0.2; transform: scale(1); }
+            50% { opacity: 0.8; transform: scale(1.5); }
+        }
+
+        /* --- LOGIN GATE --- */
+        #gatekeeper {
+            position: fixed; inset: 0; z-index: 1000;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            background: var(--bg); transition: all 1.2s cubic-bezier(0.8, 0, 0.2, 1);
+        }
+        .moon-gate {
+            width: 80px; height: 80px; border-radius: 50%;
+            box-shadow: 12px 12px 0 0 #fff5e6; margin-bottom: 40px;
+            filter: drop-shadow(0 0 20px rgba(255, 245, 230, 0.4));
+        }
+        #pass-input {
+            background: transparent; border: none; border-bottom: 1px solid rgba(255,255,255,0.2);
+            color: white; font-size: 1.5rem; text-align: center; outline: none; letter-spacing: 15px; width: 180px;
+        }
+
+        /* --- CONTENT WRAPPER --- */
+        #content-wrapper { opacity: 0; transition: opacity 2s ease; height: 100vh; overflow-y: auto; scroll-behavior: smooth; }
+
+        .hero {
+            height: 100vh; display: flex; flex-direction: column;
+            justify-content: center; align-items: center; text-align: center;
+        }
+        .days-val {
+            font-size: clamp(6rem, 20vw, 12rem); font-weight: 900; letter-spacing: -8px; line-height: 1;
+            background: linear-gradient(to bottom, #fff, #666); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .label { font-size: 12px; letter-spacing: 8px; text-transform: uppercase; color: var(--accent); margin-top: 20px; }
+
+        /* --- MEMORY FRAMES --- */
+        .timeline-section {
+            padding: 100px 10%; display: flex; flex-direction: column; align-items: center; gap: 200px;
+        }
+        .memory-frame {
+            width: 320px; height: 420px; background: var(--glass);
+            border: 1px solid rgba(255,255,255,0.08); backdrop-filter: blur(20px);
+            padding: 20px; position: relative; transition: all 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 25px 50px rgba(0,0,0,0.4);
+        }
+        .memory-frame:hover { transform: rotate(0deg) scale(1.05) !important; border-color: var(--accent); z-index: 100; }
+        
+        .photo-area {
+            width: 100%; height: 260px; background: rgba(255,255,255,0.03);
+            margin-bottom: 20px; display: flex; align-items: center; justify-content: center;
+            font-size: 2rem; color: var(--accent); border: 1px solid rgba(255,255,255,0.05);
+        }
+        .memory-frame h2 { color: var(--accent); margin-bottom: 10px; font-size: 0.8rem; letter-spacing: 3px; text-transform: uppercase; }
+        .memory-frame p { font-weight: 300; line-height: 1.6; color: #ddd; font-size: 0.95rem; }
+
+        /* --- FINAL MESSAGE (GLOWING) --- */
+        .final-note {
+            min-height: 100vh; display: flex; justify-content: center; align-items: center;
+            padding: 50px 20%; text-align: center;
+        }
+        .final-text {
+            font-size: 1.5rem; line-height: 3; font-weight: 300; color: #fff;
+            max-width: 700px; letter-spacing: 2px;
+            text-shadow: 0 0 10px rgba(255, 45, 85, 0.8);
+            animation: textGlow 5s infinite alternate ease-in-out;
+        }
+
+        @keyframes textGlow {
+            0% {
+                opacity: 0.7;
+                text-shadow: 0 0 10px rgba(255, 45, 85, 0.5), 0 0 20px rgba(255, 45, 85, 0.2);
+                transform: scale(0.98);
+            }
+            100% {
+                opacity: 1;
+                text-shadow: 0 0 20px rgba(255, 45, 85, 1), 0 0 40px rgba(255, 45, 85, 0.6);
+                transform: scale(1);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="cursor-dot"></div>
+    <div id="cursor-follower"></div>
+    <canvas id="bg-canvas"></canvas>
+    <canvas id="canvas-trail"></canvas>
+
+    <div class="cloud" style="width: 600px; height: 400px; background: #4433ff; top: -10%; left: -5%; --d: 25s;"></div>
+    <div class="cloud" style="width: 500px; height: 500px; background: #ff2d55; bottom: 0%; right: -10%; --d: 30s;"></div>
+
+    <div id="gatekeeper">
+        <div class="moon-gate"></div>
+        <input type="password" id="pass-input" maxlength="4" placeholder="DDMM">
+    </div>
+
+    <div id="content-wrapper">
+        <section class="hero">
+            <div class="days-val" id="daysDisplay">0</div>
+            <div class="label">Days since first message</div>
+        </section>
+
+        <section class="timeline-section">
+            <div class="memory-frame" id="card-1" style="--r: -4deg; transform: rotate(-4deg);">
+                <div class="photo-area">✧</div>
+                <h2>MARCH 08, 2025</h2>
+                <p>The moment a simple message became the start of a story.</p>
+            </div>
+
+            <div class="memory-frame" id="card-2" style="--r: 5deg; transform: rotate(5deg);">
+                <div class="photo-area">❤</div>
+                <h2>THE PROMISE</h2>
+                <p>It gets closer day by day.</p>
+            </div>
+        </section>
+
+        <section class="final-note">
+            <div class="final-text" id="final-message">
+               There is a gift waiting for you, you will get it in the right time.
+            </div>
+        </section>
+    </div>
+
+    <script>
+        const anniversary = new Date("2025-03-08");
+        
+        // 1. LOGIN
+        document.getElementById('pass-input').addEventListener('input', (e) => {
+            if(e.target.value === "0803") {
+                document.getElementById('gatekeeper').style.opacity = "0";
+                setTimeout(() => {
+                    document.getElementById('gatekeeper').style.display = "none";
+                    document.getElementById('content-wrapper').style.opacity = "1";
+                    document.body.style.overflowY = "auto";
+                }, 1200);
+            }
+        });
+
+        // 2. LIQUID CURSOR
+        const dot = document.getElementById('cursor-dot');
+        const follower = document.getElementById('cursor-follower');
+        let mouseX = 0, mouseY = 0, fX = 0, fY = 0;
+        let trail = [];
+
+        window.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX; mouseY = e.clientY;
+            dot.style.left = mouseX + 'px';
+            dot.style.top = mouseY + 'px';
+            trail.push({x: e.clientX, y: e.clientY, age: 0});
+        });
+
+        function animateCursor() {
+            fX += (mouseX - fX) * 0.1;
+            fY += (mouseY - fY) * 0.1;
+            follower.style.left = (fX - 10) + 'px';
+            follower.style.top = (fY - 10) + 'px';
+            const dx = mouseX - fX; const dy = mouseY - fY;
+            const speed = Math.sqrt(dx*dx + dy*dy);
+            const scale = Math.min(1.5, 1 + speed/100);
+            follower.style.transform = `scale(${scale}, ${2-scale})`;
+            requestAnimationFrame(animateCursor);
+        }
+        animateCursor();
+
+        // 3. BG MESH
+        const bgCanvas = document.getElementById('bg-canvas');
+        const bgCtx = bgCanvas.getContext('2d');
+        function initBg() { bgCanvas.width = window.innerWidth; bgCanvas.height = window.innerHeight; }
+        window.addEventListener('resize', initBg); initBg();
+
+        let time = 0;
+        function drawBg() {
+            time += 0.0015;
+            bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+            const grd = bgCtx.createRadialGradient(
+                bgCanvas.width/2 + Math.cos(time)*300, bgCanvas.height/2 + Math.sin(time)*300, 0,
+                bgCanvas.width/2, bgCanvas.height/2, bgCanvas.width
+            );
+            grd.addColorStop(0, "rgba(255, 45, 85, 0.15)");
+            grd.addColorStop(1, "transparent");
+            bgCtx.fillStyle = grd; bgCtx.fillRect(0, 0, bgCanvas.width, bgCanvas.height);
+            requestAnimationFrame(drawBg);
+        }
+        drawBg();
+
+        // 4. TRAIL
+        const trailCanvas = document.getElementById('canvas-trail');
+        const trailCtx = trailCanvas.getContext('2d');
+        function drawTrail() {
+            trailCanvas.width = window.innerWidth; trailCanvas.height = window.innerHeight;
+            trailCtx.beginPath(); trailCtx.strokeStyle = "rgba(255, 45, 85, 0.4)";
+            trailCtx.lineWidth = 1.5;
+            for(let i=0; i < trail.length; i++) {
+                const p = trail[i]; p.age++;
+                if (p.age > 50) { trail.splice(i, 1); i--; continue; }
+                if (i === 0) trailCtx.moveTo(p.x, p.y); else trailCtx.lineTo(p.x, p.y);
+            }
+            trailCtx.stroke(); requestAnimationFrame(drawTrail);
+        }
+        drawTrail();
+
+        // 5. STARS
+        function createStars() {
+            for(let i=0; i<300; i++) {
+                const s = document.createElement('div');
+                s.className = 'star' + (Math.random() > 0.8 ? ' shimmer' : '');
+                const size = Math.random() * 2 + 0.5;
+                const x = Math.random() * 100; const y = Math.random() * 250;
+                s.style.width = size + 'px'; s.style.height = size + 'px';
+                s.style.left = x + 'vw'; s.style.top = y + 'vh';
+                document.body.appendChild(s);
+            }
+        }
+        createStars();
+
+        // 6. COUNTER
+        function updateCounter() {
+            const diff = new Date() - anniversary;
+            document.getElementById('daysDisplay').innerText = Math.floor(diff / 86400000);
+        }
+        updateCounter();
+
+        // 7. PARALLAX
+        const wrapper = document.getElementById('content-wrapper');
+        wrapper.addEventListener('scroll', () => {
+            const s = wrapper.scrollTop;
+            document.getElementById('card-1').style.transform = `translateY(${s * 0.05}px) rotate(-4deg)`;
+            document.getElementById('card-2').style.marginTop = '5cm';
+            document.getElementById('card-2').style.transform = `translateY(${s * -0.05}px) rotate(5deg)`;
+        });
+    </script>
+</body>
+</html>
